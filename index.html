@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filament Guide</title>
+<meta name="description" content="What each 3D printing filament does, how to print it, what it's good for, and which printer settings to tweak.">
+<style>
+  :root {
+    --bg: #f7f6f3; --surface: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --border: #e3e1dc;
+    --accent: #e4572e; --accent-soft: #fbe3db; --bar: #e4572e; --bar-bg: #ecebe7; --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141416; --surface: #1e1e21; --text: #ececee; --muted: #9a9aa2; --border: #2e2e33;
+      --accent: #ff7a50; --accent-soft: #3a2219; --bar: #ff7a50; --bar-bg: #2e2e33;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 32px 0 8px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  nav { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.92rem; }
+  nav a { text-decoration: none; }
+  .lang { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 600; }
+  h1 { margin: 20px 0 4px; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -0.02em; }
+  .lede { margin: 0; color: var(--muted); max-width: 65ch; }
+  .controls { display: grid; gap: 10px; margin: 20px 0; }
+  input[type=search] { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 4px 12px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 0.88rem; }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; gap: 8px; }
+  button.card { cursor: pointer; }
+  button.card:hover, button.card:focus-visible { border-color: var(--accent); outline: none; }
+  .card h3 { margin: 0; font-size: 1.15rem; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .cat { display: inline-block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
+  .meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .bars { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; align-items: center; font-size: 0.8rem; }
+  .bar { height: 6px; border-radius: 3px; background: var(--bar-bg); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--bar); }
+  h2 { margin: 48px 0 8px; font-size: 1.5rem; scroll-margin-top: 16px; }
+  h2 + .lede { margin-bottom: 16px; }
+  .group { margin: 28px 0 10px; font-size: 1.05rem; color: var(--muted); font-weight: 600; }
+  .set dl { margin: 0; display: grid; gap: 6px; font-size: 0.9rem; }
+  .set dt { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .set dd { margin: 0; }
+  .set .typ { background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; font-size: 0.88rem; }
+  .set ul { margin: 0; padding-left: 18px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th button { all: unset; cursor: pointer; font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num { font-variant-numeric: tabular-nums; }
+  dialog { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); padding: 0; width: min(720px, calc(100% - 32px)); max-height: calc(100% - 32px); }
+  dialog::backdrop { background: rgb(0 0 0 / .5); }
+  .dlg { padding: 24px; }
+  .dlg h2 { margin: 0; }
+  .dlg h4 { margin: 18px 0 6px; font-size: 0.95rem; }
+  .dlg ul { margin: 0; padding-left: 20px; }
+  .close { float: right; border: 0; background: none; color: var(--muted); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+  .settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .settings div { background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; }
+  .settings b { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+  .bambu { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; margin-top: 18px; font-size: 0.9rem; }
+  .bambu h4 { margin: 0 0 8px; }
+  .bambu p { margin: 6px 0 0; }
+  .bambu b { font-weight: 600; }
+  .intro { margin-top: 16px; max-width: 75ch; }
+  .badge { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .badge.ok { border-color: var(--accent); color: var(--accent); }
+  footer { margin: 48px 0 32px; color: var(--muted); font-size: 0.85rem; }
+  .empty { color: var(--muted); padding: 24px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <nav><a href="#filaments" data-t="navFilaments"></a><a href="#compare" data-t="navCompare"></a><a href="#printer-settings" data-t="navSettings"></a></nav>
+      <button class="lang" id="lang"></button>
+    </div>
+    <h1 data-t="title"></h1>
+    <p class="lede" data-t="lede"></p>
+    <div class="bambu intro"><h4 data-t="bambuIntroTitle"></h4><p data-t="bambuIntro"></p></div>
+  </header>
+
+  <h2 id="filaments" data-t="navFilaments"></h2>
+  <div class="controls">
+    <input type="search" id="q">
+    <div class="chips" id="cats"></div>
+    <div class="chips" id="tags"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <h2 id="compare" data-t="navCompare"></h2>
+  <div class="table-wrap"><table id="cmp"></table></div>
+
+  <h2 id="printer-settings" data-t="settingsTitle"></h2>
+  <p class="lede" data-t="settingsLede"></p>
+  <div id="settings"></div>
+
+  <footer>
+    <p data-t="footNote"></p>
+    <p><strong data-t="generalSources"></strong> <span id="grefs"></span></p>
+  </footer>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script src="filaments.js"></script>
+<script src="settings.js"></script>
+<script src="hu.js"></script>
+<script>
+// UI labels only — all filament/setting content lives in filaments.js, settings.js and hu.js.
+const UI = {
+  en: {
+    switchTo: "Magyar", title: "Filament Guide",
+    lede: "What each 3D printing filament is, how it behaves, how to print it and what it's good for — plus the printer settings you can tweak. Click any material for details and sources.",
+    navFilaments: "Filaments", navCompare: "Compare", navSettings: "Printer settings",
+    search: "Search: gears, outdoor, flexible, PETG…", empty: "No filament matches that filter.",
+    ratings: { ease: "Ease", strength: "Strength", toughness: "Toughness", flexibility: "Flexibility", heat: "Heat res.", outdoor: "UV/outdoor" },
+    nozzle: "Nozzle", bed: "Bed", speed: "Speed", enclosure: "Enclosure", hardened: "Hardened nozzle",
+    filament: "Filament", speedCol: "Speed mm/s", nozzleCol: "Nozzle °C", bedCol: "Bed °C",
+    printSettings: "Print settings", fan: "Part fan", required: "Required", notNeeded: "Not needed",
+    dry: "Dry before use", yes: "Yes", usuallyNot: "Usually not", no: "No", hdt: "Heat deflection", density: "Density",
+    goodFor: "Good for", pros: "Pros", cons: "Cons", tips: "Printing tips", sources: "Sources", close: "Close",
+    settingsTitle: "Printer settings you can tweak",
+    settingsLede: "Most of these live in your slicer (Cura, PrusaSlicer, OrcaSlicer, Bambu Studio). Change one thing at a time and print a small test piece to see the effect.",
+    typical: "Typical", increase: "↑ More / higher", decrease: "↓ Less / lower", fixes: "Helps with", tip: "Tip",
+    footNote: "Ratings are 1–5 and relative to other FDM filaments. Temperatures follow Bambu Lab's filament guide where it covers the material, otherwise Simplify3D — always check the spool label. Speeds are for a typical printer; Bambu's own profiles print faster and are the best starting point.",
+    generalSources: "General sources:",
+    bambuIntroTitle: "Set up for Bambu Lab printers",
+    bambuIntro: "The A1 and A1 mini (and P1P) are open-frame: great for PLA, PETG and TPU, but not for ABS, ASA, PC or nylon. The P1S, X1, P2S and H2 series are enclosed and handle those too. Every filament and setting has an \"On a Bambu Lab printer\" box with Bambu Studio names and Bambu's own advice.",
+    bambuTitle: "On a Bambu Lab printer", bambuPrinters: "Printers", bambuAms: "AMS", bambuProfile: "Bambu Studio profile", bambuPlate: "Build plate",
+    fit: { yes: "All Bambu printers", enclosed: "Enclosed models only (P1S, X1, P2S, H2…) — not A1 / A1 mini / P1P", partial: "Depends on the variant — see below", unlisted: "Not covered by Bambu's guide", no: "Not printable on any Bambu printer" },
+    fitShort: { yes: "Any Bambu", enclosed: "Enclosed Bambu only", partial: "Bambu: depends", unlisted: "Bambu: not covered", no: "Not for Bambu" },
+    ams: { yes: "AMS and AMS lite: OK", "no-lite": "AMS: OK · AMS lite: not recommended", no: "Not through the AMS — use the external spool holder", partial: "Only some brands — see below", unlisted: "Not covered by Bambu's guide" },
+  },
+  hu: {
+    switchTo: "English", title: "Filamentkalauz",
+    lede: "Milyenek az egyes 3D-nyomtató filamentek, hogyan kell őket nyomtatni és mire jók – valamint mely nyomtatóbeállításokkal érdemes kísérletezni. Kattints bármelyik anyagra a részletekért és a forrásokért.",
+    navFilaments: "Filamentek", navCompare: "Összehasonlítás", navSettings: "Nyomtatóbeállítások",
+    search: "Keresés: fogaskerék, kültéri, rugalmas, PETG…", empty: "Egyik filament sem felel meg a szűrésnek.",
+    ratings: { ease: "Nyomtathatóság", strength: "Szilárdság", toughness: "Szívósság", flexibility: "Rugalmasság", heat: "Hőállóság", outdoor: "UV/kültér" },
+    nozzle: "Fúvóka", bed: "Asztal", speed: "Sebesség", enclosure: "Zárt tér", hardened: "Edzett fúvóka",
+    filament: "Filament", speedCol: "Sebesség mm/s", nozzleCol: "Fúvóka °C", bedCol: "Asztal °C",
+    printSettings: "Nyomtatási beállítások", fan: "Tárgyhűtés", required: "Szükséges", notNeeded: "Nem kell",
+    dry: "Szárítás használat előtt", yes: "Igen", usuallyNot: "Általában nem", no: "Nem", hdt: "Hőalaktartás", density: "Sűrűség",
+    goodFor: "Mire jó", pros: "Előnyök", cons: "Hátrányok", tips: "Nyomtatási tippek", sources: "Források (angol nyelvű)", close: "Bezárás",
+    settingsTitle: "Állítható nyomtatóbeállítások",
+    settingsLede: "Ezek többségét a szeletelő programban (Cura, PrusaSlicer, OrcaSlicer, Bambu Studio) állíthatod. Egyszerre csak egy dolgot változtass, és nyomtass egy kis tesztdarabot, hogy lásd a hatását.",
+    typical: "Jellemző érték", increase: "↑ Több / magasabb", decrease: "↓ Kevesebb / alacsonyabb", fixes: "Ebben segít", tip: "Tipp",
+    footNote: "Az értékelések 1–5-ig terjednek, és más FDM filamentekhez viszonyítanak. A hőmérsékletek a Bambu Lab filamentkalauzát követik, ahol az kitér az anyagra, egyébként a Simplify3D-t – mindig nézd meg a tekercs címkéjét. A sebességek átlagos nyomtatóra vonatkoznak; a Bambu saját profiljai gyorsabbak, és ezek a legjobb kiindulópontok.",
+    generalSources: "Általános források:",
+    bambuIntroTitle: "Bambu Lab nyomtatókhoz igazítva",
+    bambuIntro: "Az A1 és az A1 mini (valamint a P1P) nyitott vázas: PLA-hoz, PETG-hez és TPU-hoz kiváló, de ABS-hez, ASA-hoz, PC-hez és nejlonhoz nem. A P1S, X1, P2S és H2 sorozat zárt, ezekkel is boldogul. Minden filamentnél és beállításnál van egy „Bambu Lab nyomtatón” rész a Bambu Studio-beli nevekkel és a Bambu saját tanácsaival.",
+    bambuTitle: "Bambu Lab nyomtatón", bambuPrinters: "Nyomtatók", bambuAms: "AMS", bambuProfile: "Bambu Studio profil", bambuPlate: "Tálca",
+    fit: { yes: "Minden Bambu nyomtatón", enclosed: "Csak zárt gépen (P1S, X1, P2S, H2…) – A1 / A1 mini / P1P-n nem", partial: "Változattól függ – lásd lent", unlisted: "A Bambu útmutatója nem tárgyalja", no: "Egyik Bambu nyomtatón sem nyomtatható" },
+    fitShort: { yes: "Bármely Bambu", enclosed: "Csak zárt Bambu", partial: "Bambu: változó", unlisted: "Bambu: nincs adat", no: "Bambun nem" },
+    ams: { yes: "AMS és AMS lite: rendben", "no-lite": "AMS: rendben · AMS lite: nem ajánlott", no: "Ne AMS-ből – a külső tekercstartóról töltsd", partial: "Csak bizonyos márkák – lásd lent", unlisted: "A Bambu útmutatója nem tárgyalja" },
+  },
+};
+const SETTING_GROUP_EN = { quality: "Quality & resolution", speed: "Speed", temperature: "Temperature & cooling", extrusion: "Extrusion & flow", strength: "Strength", adhesion: "Adhesion & supports", finish: "Surface finish" };
+
+const F = window.FILAMENTS, S = window.SETTINGS, HU = window.HU;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const state = { q: "", cat: null, tag: null, sort: "name", dir: 1, lang: "en" };
+const t = (k) => UI[state.lang][k];
+const hu = () => state.lang === "hu";
+// Merge Hungarian overlay onto the English record; numbers always come from the English data.
+const locF = (f) => hu() ? { ...f, ...HU.filaments[f.id], print: { ...f.print, fan: HU.filaments[f.id].fan }, bambu: { ...f.bambu, ...HU.filaments[f.id].bambu } } : f;
+const refLinks = (refs) => refs.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}</a>`);
+const locS = (s) => hu() ? { ...s, ...HU.settings[s.id] } : s;
+const cat = (c) => hu() ? HU.categories[c] : c;
+const tag = (x) => hu() ? HU.tags[x] : x;
+const num = (n) => n.toLocaleString(state.lang);
+const range = ([a, b], u = "°C") => `${a}–${b} ${u}`;
+const li = (a) => `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+
+function chips(el, values, key, label) {
+  el.innerHTML = values.map((v) => `<button class="chip" data-v="${esc(v)}" aria-pressed="${state[key] === v}">${esc(label(v))}</button>`).join("");
+  el.onclick = (e) => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    state[key] = state[key] === b.dataset.v ? null : b.dataset.v;
+    el.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.v === state[key]));
+    render();
+  };
+}
+
+function matches(f) {
+  if (state.cat && f.category !== state.cat) return false;
+  if (state.tag && !f.tags.includes(state.tag)) return false;
+  if (!state.q) return true;
+  const l = locF(f);
+  const hay = [l.name, l.fullName, cat(f.category), l.summary, ...f.tags.map(tag), ...l.uses, ...l.pros].join(" ").toLowerCase();
+  return state.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
+}
+
+function bars(r) {
+  const R = t("ratings");
+  return `<div class="bars">${Object.keys(R).map((k) =>
+    `<span>${R[k]}</span><div class="bar" role="img" aria-label="${R[k]} ${r[k]}/5"><span style="width:${r[k] * 20}%"></span></div>`).join("")}</div>`;
+}
+
+function render() {
+  const list = F.filter(matches);
+  $("#grid").innerHTML = list.length ? list.map((f) => { const l = locF(f); return `
+    <button class="card" data-id="${f.id}">
+      <span class="cat">${esc(cat(f.category))}</span>
+      <h3>${esc(l.name)}</h3>
+      <span><span class="badge${f.bambu.fit === "yes" ? " ok" : ""}">${t("fitShort")[f.bambu.fit]}</span></span>
+      <p>${esc(l.summary)}</p>
+      <div class="meta"><span>${t("nozzle")} ${range(f.print.nozzle)}</span><span>${t("bed")} ${range(f.print.bed)}</span><span>${t("speed")} ${range(f.print.speed, "mm/s")}</span>${f.print.enclosure ? `<span>${t("enclosure")}</span>` : ""}${f.print.hardenedNozzle ? `<span>${t("hardened")}</span>` : ""}</div>
+      ${bars(f.ratings)}
+    </button>`; }).join("") : `<p class="empty">${t("empty")}</p>`;
+
+  const R = t("ratings");
+  const cols = [["name", t("filament")], ...Object.entries(R), ["nozzle", t("nozzleCol")], ["bed", t("bedCol")], ["speed", t("speedCol")], ["density", "g/cm³"]];
+  const val = (f, k) => k === "name" ? locF(f).name : ["nozzle", "bed", "speed"].includes(k) ? f.print[k][0] : k === "density" ? f.density : f.ratings[k];
+  const rows = [...list].sort((a, b) => { const x = val(a, state.sort), y = val(b, state.sort); return (x > y ? 1 : x < y ? -1 : 0) * state.dir; });
+  $("#cmp").innerHTML = `<thead><tr>${cols.map(([k, l]) => `<th><button data-k="${k}">${l}${state.sort === k ? (state.dir > 0 ? " ▲" : " ▼") : ""}</button></th>`).join("")}</tr></thead>
+    <tbody>${rows.map((f) => `<tr><td><a href="#${f.id}">${esc(locF(f).name)}</a></td>${Object.keys(R).map((k) => `<td class="num">${f.ratings[k]}</td>`).join("")}
+    <td class="num">${f.print.nozzle.join("–")}</td><td class="num">${f.print.bed.join("–")}</td><td class="num">${f.print.speed.join("–")}</td><td class="num">${num(f.density)}</td></tr>`).join("")}</tbody>`;
+}
+
+function renderSettings() {
+  $("#settings").innerHTML = window.SETTING_GROUPS.map((g) => `
+    <h3 class="group">${esc(hu() ? HU.settingGroups[g] : SETTING_GROUP_EN[g])}</h3>
+    <div class="grid">${S.filter((s) => s.group === g).map((s) => { const l = locS(s); return `
+      <div class="card set" id="set-${s.id}">
+        <h3>${esc(l.name)}</h3>
+        <dl>
+          <dd class="typ"><b>${t("typical")}:</b> ${esc(l.typical)}</dd>
+          <dd>${esc(l.what)}</dd>
+          ${l.increase ? `<dt>${t("increase")}</dt><dd>${esc(l.increase)}</dd>` : ""}
+          ${l.decrease ? `<dt>${t("decrease")}</dt><dd>${esc(l.decrease)}</dd>` : ""}
+          <dt>${t("fixes")}</dt><dd>${li(l.fixes)}</dd>
+          <dt>${t("tip")}</dt><dd>${esc(l.tip)}</dd>
+        </dl>
+        <div class="bambu" style="margin-top:4px"><h4>${t("bambuTitle")}</h4>${esc(l.bambu)}${s.refs ? `<p>${refLinks(s.refs).join(" · ")}</p>` : ""}</div>
+      </div>`; }).join("")}</div>`).join("");
+}
+
+function openF(id) {
+  const f0 = F.find((x) => x.id === id); if (!f0) return;
+  const f = locF(f0), p = f.print;
+  $("#dlgBody").innerHTML = `
+    <button class="close" aria-label="${t("close")}" onclick="dlg.close()">×</button>
+    <span class="cat">${esc(cat(f.category))}</span>
+    <h2>${esc(f.name)}</h2>
+    <p style="color:var(--muted);margin:2px 0 12px">${esc(f.fullName)}</p>
+    <p>${esc(f.summary)}</p>
+    ${bars(f.ratings)}
+    <div class="bambu"><h4>${t("bambuTitle")}</h4>
+      <p><b>${t("bambuPrinters")}:</b> ${t("fit")[f.bambu.fit]}</p>
+      <p><b>${t("bambuAms")}:</b> ${t("ams")[f.bambu.ams]}</p>
+      <p><b>${t("bambuProfile")}:</b> ${esc(f.bambu.profile)}</p>
+      <p><b>${t("bambuPlate")}:</b> ${esc(f.bambu.plate)}</p>
+      <p>${esc(f.bambu.note)}</p>
+    </div>
+    <h4>${t("printSettings")}</h4>
+    <div class="settings">
+      <div><b>${t("nozzle")}</b>${range(p.nozzle)}</div><div><b>${t("bed")}</b>${range(p.bed)}</div><div><b>${t("speed")}</b>${range(p.speed, "mm/s")}</div><div><b>${t("fan")}</b>${esc(p.fan)}</div>
+      <div><b>${t("enclosure")}</b>${p.enclosure ? t("required") : t("notNeeded")}</div><div><b>${t("dry")}</b>${p.dryBeforeUse ? t("yes") : t("usuallyNot")}</div>
+      <div><b>${t("hardened")}</b>${p.hardenedNozzle ? t("required") : t("no")}</div><div><b>${t("hdt")}</b>${esc(f.heatDeflectionC)} °C</div><div><b>${t("density")}</b>${num(f.density)} g/cm³</div>
+    </div>
+    <h4>${t("goodFor")}</h4>${li(f.uses)}
+    <h4>${t("pros")}</h4>${li(f.pros)}
+    <h4>${t("cons")}</h4>${li(f.cons)}
+    <h4>${t("tips")}</h4>${li(f.tips)}
+    <h4>${t("sources")}</h4><ul>${refLinks(f.refs).map((a) => `<li>${a}</li>`).join("")}</ul>`;
+  if (!dlg.open) dlg.showModal();
+}
+
+function setLang(lang) {
+  state.lang = lang;
+  try { localStorage.setItem("lang", lang); } catch {}
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  document.querySelectorAll("[data-t]").forEach((el) => el.textContent = t(el.dataset.t));
+  $("#lang").textContent = t("switchTo");
+  $("#q").placeholder = t("search");
+  $("#q").setAttribute("aria-label", t("search"));
+  chips($("#cats"), [...new Set(F.map((f) => f.category))], "cat", cat);
+  chips($("#tags"), [...new Set(F.flatMap((f) => f.tags))].sort(), "tag", tag);
+  render();
+  renderSettings();
+  if (dlg.open) openF(location.hash.slice(1));
+}
+
+const dlg = $("#dlg");
+const isFilament = (h) => F.some((f) => f.id === h);
+dlg.addEventListener("close", () => { if (isFilament(location.hash.slice(1))) history.replaceState(null, "", location.pathname + location.search); });
+dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+$("#grid").onclick = (e) => { const c = e.target.closest(".card"); if (c) location.hash = c.dataset.id; };
+$("#cmp").onclick = (e) => { const b = e.target.closest("th button"); if (!b) return; state.dir = state.sort === b.dataset.k ? -state.dir : 1; state.sort = b.dataset.k; render(); };
+$("#q").oninput = (e) => { state.q = e.target.value.trim(); render(); };
+$("#lang").onclick = () => setLang(hu() ? "en" : "hu");
+window.addEventListener("hashchange", () => openF(location.hash.slice(1)));
+$("#grefs").innerHTML = window.GENERAL_REFS.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}</a>`).join(" · ");
+
+// Language: ?lang=hu in the URL wins, then the last choice, then the browser language.
+let saved = null; try { saved = localStorage.getItem("lang"); } catch {}
+const param = new URLSearchParams(location.search).get("lang");
+setLang([param, saved].find((x) => x === "en" || x === "hu") || (navigator.language.startsWith("hu") ? "hu" : "en"));
+if (isFilament(location.hash.slice(1))) openF(location.hash.slice(1));
+</script>
+</body>
+</html>
